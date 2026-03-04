@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuralVault · AI Password Manager</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ══════════════════════════════════════════════
+       TOPBAR
+  ══════════════════════════════════════════════ -->
+  <header class="topbar">
+    <div class="logo">
+      <div class="logo-icon">🔐</div>
+      Neural<span>Vault</span>
+    </div>
+    <div class="topbar-right">
+      <div class="status-dot">
+        <div class="dot" id="serverDot"></div>
+        <span id="serverStatus">Checking ML Engine…</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════════
+       SIDEBAR
+  ══════════════════════════════════════════════ -->
+  <nav class="sidebar">
+    <div class="nav-section">Navigation</div>
+
+    <button class="nav-btn active" data-view="dashboard" onclick="switchView('dashboard')">
+      <span class="icon">📊</span> Dashboard
+    </button>
+    <button class="nav-btn" data-view="vault" onclick="switchView('vault')">
+      <span class="icon">🗄️</span> Vault
+      <span class="badge" id="vaultCount">0</span>
+    </button>
+    <button class="nav-btn" data-view="analyzer" onclick="switchView('analyzer')">
+      <span class="icon">🧠</span> AI Analyzer
+    </button>
+    <button class="nav-btn" data-view="generator" onclick="switchView('generator')">
+      <span class="icon">⚡</span> Generator
+    </button>
+
+    <div class="nav-section">AI Tools</div>
+
+    <button class="nav-btn" data-view="chat" onclick="switchView('chat')">
+      <span class="icon">💬</span> Ask AI
+    </button>
+    <button class="nav-btn" data-view="risk" onclick="switchView('risk')">
+      <span class="icon">🛡️</span> Risk Scan
+    </button>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════
+       MAIN CONTENT
+  ══════════════════════════════════════════════ -->
+  <main class="main">
+
+    <!-- ─── DASHBOARD ─── -->
+    <section class="view active" id="view-dashboard">
+      <div class="section-head">
+        <h1>Security <span>Overview</span></h1>
+        <p>// ML-powered password intelligence dashboard</p>
+      </div>
+
+      <!-- Stats row -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-num" id="stat-total">0</div>
+          <div class="stat-label">Total Passwords</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-strong" style="color:var(--accent3)">0</div>
+          <div class="stat-label">Strong Passwords</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-weak" style="color:var(--danger)">0</div>
+          <div class="stat-label">Weak / At Risk</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-avg">—</div>
+          <div class="stat-label">Avg ML Score</div>
+        </div>
+      </div>
+
+      <!-- ML Risk Gauge -->
+      <div class="card">
+        <div class="card-title">🧠 ML Risk Assessment</div>
+        <div class="risk-gauge">
+          <div class="gauge-circle" id="gaugeCircle">
+            <span class="gauge-text" id="gaugeText">—</span>
+          </div>
+          <div class="gauge-info">
+            <h3 id="gaugeLabel">No Data</h3>
+            <p id="gaugeDesc">Add passwords to your vault to get an AI risk analysis.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="card">
+        <div class="card-title">⚡ Quick Actions</div>
+        <div class="flex-row">
+          <button class="btn btn-primary" onclick="openAddModal()">+ Add Password</button>
+          <button class="btn btn-ghost"   onclick="switchView('generator')">⚡ Generate Strong Password</button>
+          <button class="btn btn-ghost"   onclick="switchView('risk')">🛡️ Full Risk Scan</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── VAULT ─── -->
+    <section class="view" id="view-vault">
+      <div class="section-head">
+        <h1>Password <span>Vault</span></h1>
+        <p>// encrypted local storage · ML strength scoring</p>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <div class="card-title" style="margin-bottom:0">🗄️ Stored Credentials</div>
+          <button class="btn btn-primary btn-sm" onclick="openAddModal()">+ Add Entry</button>
+        </div>
+        <div id="vaultTableWrap">
+          <div class="empty-state">
+            <div class="empty-icon">🔒</div>
+            <p>Your vault is empty.<br>Add your first password to get started.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── ANALYZER ─── -->
+    <section class="view" id="view-analyzer">
+      <div class="section-head">
+        <h1>AI <span>Analyzer</span></h1>
+        <p>// machine learning strength classification · entropy analysis</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🧠 ML Password Analysis</div>
+
+        <!-- Input -->
+        <div class="input-row">
+          <input type="password" id="analyzeInput"
+                 placeholder="Type or paste a password…"
+                 oninput="analyzePassword(this.value)">
+          <button class="btn-icon" onclick="toggleAnalyzeVisibility()" title="Show/Hide">👁</button>
+        </div>
+
+        <!-- Strength bar -->
+        <div class="strength-meter">
+          <div class="strength-label-row">
+            <span class="strength-label" id="analyzeLabel" style="color:var(--muted)">Waiting…</span>
+            <span class="strength-score"  id="analyzeScore">Score: —</span>
+          </div>
+          <div class="strength-bar-track">
+            <div class="strength-bar-fill" id="analyzeBar"></div>
+          </div>
+        </div>
+
+        <!-- Feature chips -->
+        <div class="strength-features">
+          <div class="feature-chip" id="chip-upper">UPPERCASE</div>
+          <div class="feature-chip" id="chip-lower">lowercase</div>
+          <div class="feature-chip" id="chip-digit">123 Digits</div>
+          <div class="feature-chip" id="chip-symbol">!@# Symbols</div>
+        </div>
+
+        <!-- Entropy / Crack time -->
+        <div class="flex-row mt-12">
+          <div class="muted mono" style="font-size:.72rem">
+            Entropy: <span id="analyzeEntropy" class="accent">—</span> bits
+          </div>
+          <div class="muted mono" style="font-size:.72rem">
+            Est. Crack Time: <span id="analyzeCrack" class="accent">—</span>
+          </div>
+        </div>
+
+        <!-- AI Suggestions -->
+        <div class="suggestions-list" id="suggestionsBox"></div>
+      </div>
+    </section>
+
+    <!-- ─── GENERATOR ─── -->
+    <section class="view" id="view-generator">
+      <div class="section-head">
+        <h1>Smart <span>Generator</span></h1>
+        <p>// entropy-maximized ML password creation</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚡ Generation Options</div>
+
+        <!-- Style selector -->
+        <div class="gen-options">
+          <button class="style-btn active" onclick="selectStyle(this,'random')">Random</button>
+          <button class="style-btn"        onclick="selectStyle(this,'memorable')">Memorable</button>
+          <button class="style-btn"        onclick="selectStyle(this,'passphrase')">Passphrase</button>
+          <button class="style-btn"        onclick="selectStyle(this,'pin')">PIN</button>
+        </div>
+
+        <!-- Length slider -->
+        <div class="mb-16">
+          <div class="field-label">Length: <span id="lenLabel">16</span> characters</div>
+          <input type="range" min="8" max="32" value="16" id="lenSlider">
+        </div>
+
+        <!-- Output display -->
+        <div class="generated-pwd">
+          <span id="genOutput" style="color:var(--muted)">Click Generate to create a password…</span>
+          <button class="btn-icon" onclick="copyGenerated()" title="Copy to clipboard">📋</button>
+        </div>
+
+        <!-- Strength indicator (hidden until generated) -->
+        <div id="genStrength" style="display:none">
+          <div class="strength-label-row">
+            <span class="strength-label" id="genLabel"></span>
+            <span class="strength-score"  id="genScore"></span>
+          </div>
+          <div class="strength-bar-track">
+            <div class="strength-bar-fill" id="genBar"></div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex-row mt-16">
+          <button class="btn btn-primary" onclick="generatePassword()">⚡ Generate</button>
+          <button class="btn btn-ghost"   onclick="generatePassword()">↻ Regenerate</button>
+          <button class="btn btn-ghost"   onclick="saveGenerated()">+ Save to Vault</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── RISK SCANNER ─── -->
+    <section class="view" id="view-risk">
+      <div class="section-head">
+        <h1>Risk <span>Scanner</span></h1>
+        <p>// anomaly detection · breach pattern matching · reuse detection</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🛡️ Vault-Wide ML Risk Analysis</div>
+        <button class="btn btn-primary" onclick="runRiskScan()">▶ Run Full Scan</button>
+        <div id="riskResults" style="margin-top:20px"></div>
+      </div>
+    </section>
+
+    <!-- ─── AI CHAT ─── -->
+    <section class="view" id="view-chat">
+      <div class="section-head">
+        <h1>AI <span>Assistant</span></h1>
+        <p>// powered by Claude · password security advisor</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💬 Ask the AI Security Advisor</div>
+
+        <!-- Chat messages -->
+        <div class="chat-area" id="chatArea">
+          <div class="chat-msg ai">
+            <div class="sender">NeuralVault AI</div>
+            Hello! I'm your AI security assistant. Ask me anything about password security,
+            best practices, or how to protect your accounts online.
+          </div>
+        </div>
+
+        <!-- Input -->
+        <div class="input-row" style="margin-bottom:0">
+          <input type="text" id="chatInput"
+                 placeholder="Ask about password security…">
+          <button class="btn btn-primary" onclick="sendChat()">Send</button>
+        </div>
+      </div>
+    </section>
+
+  </main><!-- /main -->
+</div><!-- /shell -->
+
+<!-- ══════════════════════════════════════════════
+     ADD PASSWORD MODAL
+══════════════════════════════════════════════ -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-title">🔐 Add <span>Credential</span></div>
+
+    <div class="field-group">
+      <div class="field-label">Site / App Name *</div>
+      <input type="text" id="m-site" placeholder="e.g. GitHub">
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">URL (optional)</div>
+      <input type="url" id="m-url" placeholder="https://github.com">
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">Username / Email</div>
+      <input type="text" id="m-user" placeholder="you@example.com">
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">Password *</div>
+      <div class="input-row" style="margin-bottom:8px">
+        <input type="password" id="m-pwd"
+               placeholder="Enter or generate a password"
+               oninput="modalAnalyze(this.value)">
+        <button class="btn-icon" onclick="toggleModalPwd()"   title="Show/Hide">👁</button>
+        <button class="btn-icon" onclick="fillGenerated()"    title="Use generated password">⚡</button>
+      </div>
+      <!-- Inline strength bar -->
+      <div class="strength-bar-track">
+        <div class="strength-bar-fill" id="modalBar"></div>
+      </div>
+      <div style="font-size:.7rem;font-family:var(--font-mono);color:var(--muted);margin-top:4px"
+           id="modalStrLabel"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost"   onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEntry()">Save Entry</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     COPY FEEDBACK TOAST
+══════════════════════════════════════════════ -->
+<div class="copy-flash" id="copyFlash" style="display:none">✓ Copied to clipboard!</div>
+
+<!-- JavaScript -->
+<script src="app.js"></script>
+
+</body>
+</html>
